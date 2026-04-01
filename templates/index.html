@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocuExtract | Smart Swift Code Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-primary: #38bdf8;
+            --accent-secondary: #818cf8;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --log-bg: #020617;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 40px 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        #drop-zone {
+            background-color: var(--card-bg);
+            border: 2px dashed #334155;
+            border-radius: 16px;
+            padding: 60px 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #drop-zone:hover, #drop-zone.hover {
+            border-color: var(--accent-primary);
+            background-color: #243147;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        #drop-zone .icon {
+            font-size: 48px;
+            color: var(--accent-primary);
+            margin-bottom: 10px;
+        }
+
+        #drop-zone p {
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        #drop-zone span {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .output-panel {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #334155;
+            overflow: hidden;
+            min-height: 350px;
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        #swift-output-container {
+            background-color: var(--log-bg);
+            border-radius: 12px;
+            padding: 24px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            overflow-x: auto;
+            white-space: pre;
+            line-height: 1.6;
+            border: 1px solid #1e293b;
+            position: relative;
+        }
+
+        .btn-copy {
+            background-color: var(--accent-primary);
+            color: var(--bg-color);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-copy:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+            background-color: #7dd3fc;
+        }
+
+        .btn-copy:active {
+            transform: translateY(0);
+        }
+
+        .log-panel {
+            background-color: var(--log-bg);
+            border-radius: 16px;
+            padding: 16px 24px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #1e293b;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            margin-top: 20px;
+        }
+
+        #log-entries {
+            max-height: 100px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .log-entry {
+            display: flex;
+            gap: 10px;
+        }
+
+        .log-time { color: #475569; min-width: 80px; }
+        .log-msg { color: #94a3b8; }
+        .log-success { color: var(--success); }
+        .log-error { color: var(--error); }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>DocuExtract</h1>
+            <p>Generate Swift initialization code from release documents</p>
+        </header>
+
+        <div id="drop-zone">
+            <div class="icon">📄</div>
+            <p>Drop your document here</p>
+            <span>Supports PDF, DOCX, and TXT files</span>
+            <input type="file" id="file-input" style="display: none;">
+        </div>
+
+        <div class="output-panel" id="output-panel">
+            <div class="section-title">
+                Generated Swift Code
+                <button class="btn-copy" id="copy-btn">
+                    <span>📋</span> Copy Code
+                </button>
+            </div>
+            <div id="swift-output-container"></div>
+        </div>
+
+        <div class="log-panel">
+            <div id="log-entries"></div>
+        </div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const outputPanel = document.getElementById('output-panel');
+        const swiftOutput = document.getElementById('swift-output-container');
+        const copyBtn = document.getElementById('copy-btn');
+        const logEntries = document.getElementById('log-entries');
+
+        // Prevent default drag behaviors
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+            document.body.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('hover'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('hover'), false);
+        });
+
+        dropZone.addEventListener('drop', (e) => handleFiles(e.dataTransfer.files), false);
+        dropZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+
+        function handleFiles(files) {
+            if (files.length === 0) return;
+            ([...files]).forEach(uploadFile);
+        }
+
+        function addLog(message, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            const time = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            let typeClass = type === 'success' ? 'log-success' : (type === 'error' ? 'log-error' : '');
+            entry.innerHTML = `<span class="log-time">[${time}]</span><span class="log-msg ${typeClass}">${message}</span>`;
+            logEntries.appendChild(entry);
+            logEntries.scrollTop = logEntries.scrollHeight;
+        }
+
+        function uploadFile(file) {
+            addLog(`Processing ${file.name}...`, 'info');
+            
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    addLog(`Error: ${data.error}`, 'error');
+                } else {
+                    addLog(`Successfully processed ${file.name}`, 'success');
+                    if (data.swift_code) {
+                        swiftOutput.textContent = data.swift_code;
+                        outputPanel.style.display = 'flex';
+                        outputPanel.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }
+            })
+            .catch(error => {
+                addLog(`Network error: ${error.message}`, 'error');
+            });
+        }
+
+        copyBtn.addEventListener('click', () => {
+            const code = swiftOutput.textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<span>✅</span> Copied!';
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                }, 2000);
+            });
+        });
+
+        // Initial welcome log
+        addLog('System Ready. Drop a file to start.', 'info');
+    </script>
+</body>
+</html>

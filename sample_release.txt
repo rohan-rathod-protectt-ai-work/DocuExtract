@@ -1,0 +1,11 @@
+Release Document v1.0
+
+This is a sample release document with some credentials.
+
+API Key: AIzaSyB-fake-api-key-12345
+Database Password: mysecretpassword123
+Admin User: admin@example.com
+AWS Access Key: AKIA1234567890ABCDEF
+AWS Secret Key: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+
+Please keep these credentials safe.
